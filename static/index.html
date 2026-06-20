@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Footprint Awareness Platform</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 2px;
+        }
+        .toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <header class="mb-8 text-center">
+        <h1 class="text-4xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-emerald-400">
+            Carbon Footprint Awareness
+        </h1>
+        <p class="text-slate-400 mt-2">Discover your impact, optimize your lifestyle.</p>
+    </header>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Inputs -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Mobility -->
+            <section class="glass rounded-2xl p-6 shadow-xl">
+                <h2 class="text-2xl font-semibold mb-4 text-sky-300">🚗 Mobility</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1" for="private_km" aria-label="Private Vehicle Distance">Private Vehicle (km/week): <span id="val_private_km" class="text-sky-400 font-bold">100</span></label>
+                        <input type="range" id="private_km" min="0" max="1000" value="100">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1" for="vehicle_type" aria-label="Vehicle Type">Fuel Type</label>
+                        <select id="vehicle_type" class="w-full bg-slate-800 border border-slate-600 rounded p-2 text-sm focus:ring-sky-500 focus:border-sky-500 outline-none">
+                            <option value="petrol">Petrol</option>
+                            <option value="diesel">Diesel</option>
+                            <option value="ev">Electric (EV)</option>
+                            <option value="cng">CNG</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1" for="public_km" aria-label="Public Transit Distance">Public Transit (km/week): <span id="val_public_km" class="text-sky-400 font-bold">50</span></label>
+                        <input type="range" id="public_km" min="0" max="1000" value="50">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1" for="short_flights" aria-label="Short Flights">Short-Haul Flights (hrs/yr): <span id="val_short_flights" class="text-sky-400 font-bold">4</span></label>
+                        <input type="range" id="short_flights" min="0" max="50" value="4">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1" for="long_flights" aria-label="Long Flights">Long-Haul Flights (hrs/yr): <span id="val_long_flights" class="text-sky-400 font-bold">10</span></label>
+                        <input type="range" id="long_flights" min="0" max="100" value="10">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Energy -->
+            <section class="glass rounded-2xl p-6 shadow-xl">
+                <h2 class="text-2xl font-semibold mb-4 text-emerald-300">⚡ Home Energy</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1" for="electricity" aria-label="Electricity usage">Electricity (kWh/month): <span id="val_electricity" class="text-emerald-400 font-bold">300</span></label>
+                        <input type="range" id="electricity" min="0" max="2000" value="300">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1" for="gas" aria-label="Gas usage">Heating/Cooking Gas (units/month): <span id="val_gas" class="text-emerald-400 font-bold">50</span></label>
+                        <input type="range" id="gas" min="0" max="300" value="50">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diet -->
+            <section class="glass rounded-2xl p-6 shadow-xl">
+                <h2 class="text-2xl font-semibold mb-4 text-amber-300">🥗 Diet & Lifestyle</h2>
+                
+                <div>
+                    <label class="block text-sm text-slate-300 mb-2" for="diet" aria-label="Diet Preference">Diet Preference: <span id="val_diet" class="text-amber-400 font-bold">Balanced</span></label>
+                    <input type="range" id="diet" min="1" max="4" value="3" step="1">
+                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                        <span>Vegan</span>
+                        <span>Vegetarian</span>
+                        <span>Balanced</span>
+                        <span>Heavy Meat</span>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Right Column: Visualization & Analysis -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <section class="glass rounded-2xl p-6 shadow-xl flex flex-col items-center">
+                <h3 class="text-xl font-medium mb-4 text-center">Annual Footprint Estimate (kg CO2e)</h3>
+                <div class="w-full max-w-sm relative aspect-square">
+                    <canvas id="emissionsChart"></canvas>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none flex-col mt-4">
+                        <span class="text-3xl font-bold" id="total_emission_label">0</span>
+                        <span class="text-xs text-slate-400">kg CO2e</span>
+                    </div>
+                </div>
+                
+                <button id="analyze_btn" class="w-full mt-8 bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-white font-bold py-3 px-6 rounded-lg shadow-lg transform transition hover:-translate-y-1 focus:ring-4 focus:ring-sky-500 focus:outline-none">
+                    Analyze Footprint with AI
+                </button>
+            </section>
+
+            <!-- Insights Section (Hidden by default) -->
+            <section id="insights_panel" class="hidden glass rounded-2xl p-6 shadow-xl border-t-4 border-sky-400 transition-all duration-500">
+                <div id="loading_state" class="hidden text-center py-8">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                    <p class="mt-2 text-sm text-slate-300">Generating AI Persona...</p>
+                </div>
+
+                <div id="result_state" class="hidden">
+                    <div class="text-center mb-6">
+                        <span class="inline-block px-3 py-1 bg-sky-900 text-sky-300 text-xs font-bold rounded-full mb-2">Your Persona</span>
+                        <h3 id="persona_title" class="text-2xl font-bold text-white mb-2">The Eco-Minimalist</h3>
+                        <p id="persona_summary" class="text-sm text-slate-300 italic">"You are highly aware of your emissions and try to balance everything perfectly."</p>
+                    </div>
+
+                    <h4 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Targeted Action Plan</h4>
+                    <div id="recommendations_container" class="space-y-3">
+                        <!-- Cards injected via JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Micro-Nudge Toast -->
+    <div id="toast" class="toast fixed bottom-4 right-4 max-w-sm bg-slate-800 border border-slate-700 text-slate-200 px-4 py-3 rounded shadow-2xl z-50 flex items-start space-x-3">
+        <div class="text-xl">💡</div>
+        <div>
+            <p id="toast_msg" class="text-sm">Did you know? Switching to an EV can halve your vehicle emissions.</p>
+        </div>
+    </div>
+
+    <script>
+        // Constants for client-side estimation (mirroring backend for real-time UX)
+        const COEFFS = {
+            private: { petrol: 0.192, diesel: 0.171, ev: 0.053, cng: 0.144 },
+            public: 0.04,
+            short_flight: 150,
+            long_flight: 110,
+            elec: 0.5,
+            gas: 2.5,
+            diet: { 1: 1500, 2: 1700, 3: 2500, 4: 3300 }
+        };
+
+        const dietLabels = {1: 'Vegan', 2: 'Vegetarian', 3: 'Balanced', 4: 'Heavy Meat'};
+
+        // Elements
+        const inputs = {
+            private_km: document.getElementById('private_km'),
+            vehicle_type: document.getElementById('vehicle_type'),
+            public_km: document.getElementById('public_km'),
+            short_flights: document.getElementById('short_flights'),
+            long_flights: document.getElementById('long_flights'),
+            electricity: document.getElementById('electricity'),
+            gas: document.getElementById('gas'),
+            diet: document.getElementById('diet')
+        };
+
+        const labels = {
+            private_km: document.getElementById('val_private_km'),
+            public_km: document.getElementById('val_public_km'),
+            short_flights: document.getElementById('val_short_flights'),
+            long_flights: document.getElementById('val_long_flights'),
+            electricity: document.getElementById('val_electricity'),
+            gas: document.getElementById('val_gas'),
+            diet: document.getElementById('val_diet')
+        };
+
+        let chart;
+
+        function initChart() {
+            const ctx = document.getElementById('emissionsChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mobility', 'Energy', 'Diet'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#38bdf8', '#34d399', '#fbbf24'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#cbd5e1' } }
+                    }
+                }
+            });
+            updateCalculations();
+        }
+
+        function showNudge(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast_msg').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 5000);
+        }
+
+        function updateCalculations(triggeredBy = null) {
+            const p_km = parseFloat(inputs.private_km.value);
+            const v_type = inputs.vehicle_type.value;
+            const pub_km = parseFloat(inputs.public_km.value);
+            const sf = parseFloat(inputs.short_flights.value);
+            const lf = parseFloat(inputs.long_flights.value);
+            const elec = parseFloat(inputs.electricity.value);
+            const gas = parseFloat(inputs.gas.value);
+            const dietVal = parseInt(inputs.diet.value);
+
+            // Update Labels
+            labels.private_km.textContent = p_km;
+            labels.public_km.textContent = pub_km;
+            labels.short_flights.textContent = sf;
+            labels.long_flights.textContent = lf;
+            labels.electricity.textContent = elec;
+            labels.gas.textContent = gas;
+            labels.diet.textContent = dietLabels[dietVal];
+
+            // Math
+            const mobility = (p_km * 52 * COEFFS.private[v_type]) + (pub_km * 52 * COEFFS.public) + (sf * COEFFS.short_flight) + (lf * COEFFS.long_flight);
+            const energy = (elec * 12 * COEFFS.elec) + (gas * 12 * COEFFS.gas);
+            const diet = COEFFS.diet[dietVal];
+            
+            const total = mobility + energy + diet;
+
+            // Update Chart
+            chart.data.datasets[0].data = [mobility, energy, diet];
+            chart.update();
+
+            document.getElementById('total_emission_label').textContent = Math.round(total).toLocaleString();
+
+            // Nudges
+            if (triggeredBy === 'private_km' && p_km > 300) {
+                showNudge("High driving mileage detected! Carpooling or public transit can make a huge dent here.");
+            } else if (triggeredBy === 'electricity' && elec > 800) {
+                showNudge("That's quite a bit of electricity! Consider a home energy audit to find savings.");
+            } else if (triggeredBy === 'diet' && dietVal === 4) {
+                showNudge("Heavy meat diets contribute significantly to methane emissions. Even small reductions help.");
+            }
+        }
+
+        // Event Listeners
+        Object.keys(inputs).forEach(key => {
+            inputs[key].addEventListener('input', () => updateCalculations(key));
+        });
+
+        // Initialize
+        initChart();
+
+        // API Call
+        document.getElementById('analyze_btn').addEventListener('click', async () => {
+            const btn = document.getElementById('analyze_btn');
+            const panel = document.getElementById('insights_panel');
+            const loading = document.getElementById('loading_state');
+            const result = document.getElementById('result_state');
+            
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            panel.classList.remove('hidden');
+            loading.classList.remove('hidden');
+            result.classList.add('hidden');
+
+            const payload = {
+                private_km: parseFloat(inputs.private_km.value),
+                vehicle_type: inputs.vehicle_type.value,
+                public_km: parseFloat(inputs.public_km.value),
+                short_flights: parseFloat(inputs.short_flights.value),
+                long_flights: parseFloat(inputs.long_flights.value),
+                electricity: parseFloat(inputs.electricity.value),
+                gas: parseFloat(inputs.gas.value),
+                diet: parseInt(inputs.diet.value)
+            };
+
+            try {
+                const response = await fetch('/api/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) throw new Error("Network response was not ok");
+                const data = await response.json();
+
+                // Populate UI
+                document.getElementById('persona_title').textContent = data.persona;
+                document.getElementById('persona_summary').textContent = `"${data.summary}"`;
+                
+                const container = document.getElementById('recommendations_container');
+                container.innerHTML = '';
+                
+                data.recommendations.forEach((rec, idx) => {
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-800/80 rounded p-3 flex items-start gap-3 border border-slate-700 hover:border-sky-500 transition-colors";
+                    
+                    // Icon map
+                    let icon = '🎯';
+                    if(rec.category.toLowerCase().includes('mobil')) icon = '🚗';
+                    if(rec.category.toLowerCase().includes('energ')) icon = '⚡';
+                    if(rec.category.toLowerCase().includes('diet')) icon = '🥗';
+
+                    card.innerHTML = `
+                        <div class="flex-shrink-0 pt-1">
+                            <input type="checkbox" id="goal_${idx}" class="w-5 h-5 rounded border-slate-600 text-sky-500 focus:ring-sky-500 focus:ring-offset-slate-800 bg-slate-700 cursor-pointer" aria-label="Acknowledge Recommendation">
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm text-slate-200 font-medium">${rec.action}</p>
+                            <p class="text-xs text-slate-400 mt-1 flex items-center gap-1">
+                                <span>${icon} ${rec.category}</span>
+                                <span class="mx-1">•</span>
+                                <span class="text-emerald-400 font-semibold">Save ~${rec.estimated_saving_kg} kg CO2e/yr</span>
+                            </p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                loading.classList.add('hidden');
+                result.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error fetching insights:", error);
+                // The fallback logic is handled on the backend. If it fails completely, show an error state.
+                loading.classList.add('hidden');
+                alert("Could not connect to the server. Ensure the backend is running.");
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+    </script>
+</body>
+</html>

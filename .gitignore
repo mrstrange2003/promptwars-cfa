@@ -1,0 +1,13 @@
+# Exclude Python runtime caches
+__pycache__/
+*.pyc
+
+# Exclude local virtual environments
+venv/
+.venv/
+env/
+
+# Exclude testing framework allocations
+.pytest_cache/
+.coverage
+htmlcov/
